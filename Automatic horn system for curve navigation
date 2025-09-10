@@ -1,0 +1,40 @@
+#include <Wire.h>
+#include <MPU6050.h>
+
+MPU6050 mpu;
+int hornPin = 8;
+
+void setup() {
+  Serial.begin(9600);
+  Wire.begin();
+  mpu.initialize();
+  pinMode(hornPin, OUTPUT);
+  digitalWrite(hornPin, LOW);
+
+  if (!mpu.testConnection()) {
+    Serial.println("MPU6050 not connected!");
+    while (1);
+  }
+  Serial.println("System Ready - Smart Horn Activated");
+}
+
+void loop() {
+  int16_t ax, ay, az;
+  mpu.getAcceleration(&ax, &ay, &az);
+
+  // Convert to g units
+  float accY = ay / 16384.0;
+
+  Serial.print("Lateral Acceleration: ");
+  Serial.println(accY);
+
+  // Threshold for curve detection
+  if (abs(accY) > 0.3) {   // tweak threshold experimentally
+    digitalWrite(hornPin, HIGH);   // Horn ON
+    Serial.println("Curve detected → Horn ON");
+  } else {
+    digitalWrite(hornPin, LOW);    // Horn OFF
+  }
+
+  delay(200);
+}
